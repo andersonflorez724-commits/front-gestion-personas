@@ -50,6 +50,9 @@ export default function RedesSociales() {
   const [redAEliminar, setRedAEliminar] = useState(null);
   const [eliminandoRed, setEliminandoRed] = useState(false);
 
+  const [modalRedConPerfiles, setModalRedConPerfiles] = useState(false);
+  const [redConPerfiles, setRedConPerfiles] = useState(null);
+
   const [modalUsuarios, setModalUsuarios] = useState(false);
   const [modalSeleccionarRed, setModalSeleccionarRed] = useState(false);
   const [redSeleccionada, setRedSeleccionada] = useState(null);
@@ -160,9 +163,8 @@ export default function RedesSociales() {
       );
 
       if (tienePerfiles) {
-        alert(
-          `La red social "${red.nombre}" no se puede eliminar porque tiene perfiles asociados.`
-        );
+        setRedConPerfiles(red);
+        setModalRedConPerfiles(true);
         return;
       }
 
@@ -512,6 +514,33 @@ export default function RedesSociales() {
                 )}
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={modalRedConPerfiles}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalRedConPerfiles(false)}
+      >
+        <View style={estilos.fondoModal}>
+          <View style={estilos.contenidoModal}>
+            <Text style={estilos.tituloModal}>No se puede eliminar</Text>
+            <Text style={estilos.textoConfirmacion}>
+              La red social &quot;{redConPerfiles?.nombre}&quot; no se puede
+              eliminar porque tiene perfiles asociados.
+            </Text>
+
+            <TouchableOpacity
+              style={estilos.botonGuardar}
+              onPress={() => {
+                setModalRedConPerfiles(false);
+                setRedConPerfiles(null);
+              }}
+            >
+              <Text style={estilos.textoBotonGuardar}>Entendido</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>

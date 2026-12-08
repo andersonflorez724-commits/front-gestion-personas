@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -13,6 +14,7 @@ export default function Inicio() {
   const { token, cerrarSesion } = useAuth();
   const [descargando, setDescargando] = useState(false);
   const [error, setError] = useState('');
+  const [modalCerrarSesion, setModalCerrarSesion] = useState(false);
 
   async function descargarPdf() {
     if (descargando) return;
@@ -28,6 +30,11 @@ export default function Inicio() {
       setDescargando(false);
     }
   }
+
+  const confirmarCerrarSesion = async () => {
+    setModalCerrarSesion(false);
+    await cerrarSesion();
+  };
 
   return (
     <View style={estilos.contenedor}>
@@ -52,10 +59,45 @@ export default function Inicio() {
 
         {error ? <Text style={estilos.error}>{error}</Text> : null}
 
-        <TouchableOpacity style={estilos.boton} onPress={cerrarSesion}>
+        <TouchableOpacity
+          style={estilos.boton}
+          onPress={() => setModalCerrarSesion(true)}
+        >
           <Text style={estilos.textoBoton}>Cerrar sesión</Text>
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={modalCerrarSesion}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalCerrarSesion(false)}
+      >
+        <View style={estilos.fondoModal}>
+          <View style={estilos.contenidoModal}>
+            <Text style={estilos.tituloModal}>Cerrar sesión</Text>
+            <Text style={estilos.textoConfirmacion}>
+              ¿Estás seguro que quieres cerrar sesión?
+            </Text>
+
+            <View style={estilos.accionesModal}>
+              <TouchableOpacity
+                style={[estilos.botonModal, estilos.botonModalCancelar]}
+                onPress={() => setModalCerrarSesion(false)}
+              >
+                <Text style={estilos.textoModalCancelar}>Cancelar</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[estilos.botonModal, estilos.botonModalPeligro]}
+                onPress={confirmarCerrarSesion}
+              >
+                <Text style={estilos.textoBotonBlanco}>Cerrar sesión</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -112,5 +154,53 @@ const estilos = StyleSheet.create({
     color: '#ffffff',
     fontWeight: '700',
     fontSize: 15
+  },
+  fondoModal: {
+    flex: 1,
+    backgroundColor: 'rgba(15,36,63,0.45)',
+    justifyContent: 'center',
+    padding: 18
+  },
+  contenidoModal: {
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    padding: 18
+  },
+  tituloModal: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#0f243f',
+    marginBottom: 12
+  },
+  textoConfirmacion: {
+    fontSize: 15,
+    color: '#334155',
+    lineHeight: 22,
+    marginBottom: 16
+  },
+  accionesModal: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 8
+  },
+  botonModal: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: 9,
+    alignItems: 'center'
+  },
+  botonModalCancelar: {
+    backgroundColor: '#e2e8f0'
+  },
+  botonModalPeligro: {
+    backgroundColor: '#dc2626'
+  },
+  textoModalCancelar: {
+    color: '#334155',
+    fontWeight: '700'
+  },
+  textoBotonBlanco: {
+    color: '#ffffff',
+    fontWeight: '700'
   }
 });

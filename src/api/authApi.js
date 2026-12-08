@@ -45,6 +45,21 @@ export async function registrar(correo, contraseña, nombre) {
   return await respuesta.json();
 }
 
+export async function obtenerPerfil(token) {
+  const respuesta = await fetch(`${baseUrl}/perfil`, {
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(await mensajeDeError(respuesta));
+  }
+
+  return await respuesta.json();
+}
+
 export async function verificarCodigo(correo, codigo) {
   const cuerpo = {
     correo: correo,

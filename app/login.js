@@ -62,7 +62,7 @@ export default function Login() {
 
         const data = await canjearCodigoOAuth(codigo);
         if (data.token) {
-          await inisiarSesion(data.token);
+          await inisiarSesion(data.token, data.cuenta);
         } else {
           setError('El servidor no devolvió un token.');
         }
@@ -93,7 +93,7 @@ export default function Login() {
     try {
       const data = await login(correo.trim(), contraseña);
       if (data.token) {
-        await inisiarSesion(data.token);
+        await inisiarSesion(data.token, data.cuenta);
       }
     } catch (problema) {
       setError(problema.message || 'No se pudo iniciar sesión.');

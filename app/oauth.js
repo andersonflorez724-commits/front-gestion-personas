@@ -49,7 +49,7 @@ export default function OAuth() {
     canjearCodigoOAuth(codigoParam)
       .then(async (data) => {
         if (data.token) {
-          await inisiarSesion(data.token);
+          await inisiarSesion(data.token, data.cuenta);
           return;
         }
         setError('El servidor no devolvió un token.');
@@ -88,7 +88,7 @@ export default function OAuth() {
     try {
       const data = await canjearCodigoOAuth(codigoLimpio);
       if (data.token) {
-        await inisiarSesion(data.token);
+        await inisiarSesion(data.token, data.cuenta);
       } else {
         setError('El servidor no devolvió un token.');
       }

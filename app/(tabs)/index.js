@@ -10,8 +10,18 @@ import {
 import { useAuth } from '../../src/context/AuthContext';
 import { descargarReporte } from '../../src/api/reportesApi';
 
+function formatearFecha(valor) {
+  if (!valor) return 'No disponible';
+
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return 'No disponible';
+
+  return fecha.toLocaleDateString('es-CO');
+}
+
 export default function Inicio() {
-  const { token, cerrarSesion } = useAuth();
+  const { token, usuario, cargandoSesion, cargandoPerfil, cerrarSesion } =
+    useAuth();
   const [descargando, setDescargando] = useState(false);
   const [error, setError] = useState('');
   const [modalCerrarSesion, setModalCerrarSesion] = useState(false);
@@ -44,6 +54,44 @@ export default function Inicio() {
           Bienvenido a la gestión del personal. Usa las pestañas para administrar
           personas, teléfonos y redes sociales.
         </Text>
+
+        <View style={estilos.datosCuenta}>
+          <Text style={estilos.tituloDatos}>Datos de la cuenta</Text>
+
+          {cargandoSesion || cargandoPerfil ? (
+            <ActivityIndicator color="#208AEF" style={estilos.cargandoDatos} />
+          ) : usuario ? (
+            <>
+              <View style={estilos.filaDato}>
+                <Text style={estilos.etiquetaDato}>Nombre</Text>
+                <Text style={estilos.valorDato}>{usuario.nombre}</Text>
+              </View>
+
+              <View style={estilos.filaDato}>
+                <Text style={estilos.etiquetaDato}>Correo</Text>
+                <Text style={estilos.valorDato}>{usuario.correo}</Text>
+              </View>
+
+              <View style={estilos.filaDato}>
+                <Text style={estilos.etiquetaDato}>Estado</Text>
+                <Text style={estilos.valorDato}>
+                  {usuario.verificado ? 'Verificado' : 'Pendiente'}
+                </Text>
+              </View>
+
+              <View style={estilos.filaDato}>
+                <Text style={estilos.etiquetaDato}>Miembro desde</Text>
+                <Text style={estilos.valorDato}>
+                  {formatearFecha(usuario.creadoEn)}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <Text style={estilos.textoDatos}>
+              No se pudieron cargar los datos de la cuenta.
+            </Text>
+          )}
+        </View>
 
         <TouchableOpacity
           style={estilos.botonReporte}
@@ -126,6 +174,44 @@ const estilos = StyleSheet.create({
     lineHeight: 22,
     color: '#475569',
     marginBottom: 20
+  },
+  datosCuenta: {
+    backgroundColor: '#f8fafc',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    padding: 14,
+    marginBottom: 16
+  },
+  tituloDatos: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0f243f',
+    marginBottom: 10
+  },
+  cargandoDatos: {
+    marginVertical: 8
+  },
+  filaDato: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 8
+  },
+  etiquetaDato: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#64748b'
+  },
+  valorDato: {
+    flexShrink: 1,
+    fontSize: 14,
+    color: '#1f2937',
+    textAlign: 'right'
+  },
+  textoDatos: {
+    fontSize: 14,
+    color: '#64748b'
   },
   botonReporte: {
     backgroundColor: '#208AEF',

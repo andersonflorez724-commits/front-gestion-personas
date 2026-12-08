@@ -35,6 +35,39 @@ export async function crearRed(datos, token) {
   return await respuesta.json();
 }
 
+export async function editarRedSocial(id, datos, token) {
+  const respuesta = await fetch(`${baseRedes}/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(datos)
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(await mensajeDeError(respuesta));
+  }
+
+  return await respuesta.json();
+}
+
+export async function eliminarRedSocial(id, token) {
+  const respuesta = await fetch(`${baseRedes}/${id}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(await mensajeDeError(respuesta));
+  }
+
+  return true;
+}
+
 export async function crearPerfilSocial(datos, token) {
   const respuesta = await fetch(basePerfiles, {
     method: 'POST',

@@ -13,7 +13,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   crearPerfilSocial,
   crearRed,
+  editarRedSocial,
   eliminarPerfilSocial,
+  eliminarRedSocial,
   obtenerPerfilesSociales,
   obtenerRedes
 } from '../../src/api/redes_socialesApi';
@@ -38,6 +40,15 @@ export default function RedesSociales() {
   const [modalAgregar, setModalAgregar] = useState(false);
   const [nombreRed, setNombreRed] = useState('');
   const [guardando, setGuardando] = useState(false);
+
+  const [modalEditarRed, setModalEditarRed] = useState(false);
+  const [redAEditar, setRedAEditar] = useState(null);
+  const [nombreRedEditar, setNombreRedEditar] = useState('');
+  const [guardandoEdicionRed, setGuardandoEdicionRed] = useState(false);
+
+  const [modalEliminarRed, setModalEliminarRed] = useState(false);
+  const [redAEliminar, setRedAEliminar] = useState(null);
+  const [eliminandoRed, setEliminandoRed] = useState(false);
 
   const [modalUsuarios, setModalUsuarios] = useState(false);
   const [modalSeleccionarRed, setModalSeleccionarRed] = useState(false);
@@ -104,6 +115,71 @@ export default function RedesSociales() {
       alert(error.message || 'No se pudo agregar la red social.');
     } finally {
       setGuardando(false);
+    }
+  };
+
+  const abrirEditarRed = (red) => {
+    setRedAEditar(red);
+    setNombreRedEditar(red.nombre);
+    setModalEditarRed(true);
+  };
+
+  const guardarEdicionRed = async () => {
+    if (!redAEditar || !nombreRedEditar.trim()) {
+      alert('Escribe el nombre de la red social.');
+      return;
+    }
+
+    setGuardandoEdicionRed(true);
+
+    try {
+      const actualizada = await editarRedSocial(
+        redAEditar.id,
+        { nombre: nombreRedEditar.trim() },
+        token
+      );
+      await cargarRedes();
+      if (Number(redSeleccionada?.id) === Number(actualizada.id)) {
+        setRedSeleccionada(actualizada);
+      }
+      setModalEditarRed(false);
+      setRedAEditar(null);
+      setNombreRedEditar('');
+    } catch (error) {
+      alert(error.message || 'No se pudo editar la red social.');
+    } finally {
+      setGuardandoEdicionRed(false);
+    }
+  };
+
+  const pedirEliminarRed = (red) => {
+    setRedAEliminar(red);
+    setModalEliminarRed(true);
+  };
+
+  const confirmarEliminarRed = async () => {
+    if (!redAEliminar) return;
+
+    const red = redAEliminar;
+    setEliminandoRed(true);
+
+    try {
+      await eliminarRedSocial(red.id, token);
+      await cargarRedes();
+      if (Number(redSeleccionada?.id) === Number(red.id)) {
+        setModalUsuarios(false);
+        setRedSeleccionada(null);
+        setPerfiles([]);
+      }
+      setModalEliminarRed(false);
+      setRedAEliminar(null);
+    } catch (error) {
+      alert(
+        error.message ||
+          'No se pudo eliminar la red social. Verifica que no tenga perfiles asociados.'
+      );
+    } finally {
+      setEliminandoRed(false);
     }
   };
 
@@ -280,12 +356,28 @@ export default function RedesSociales() {
               <View key={red.id} style={estilos.tarjeta}>
                 <Text style={estilos.nombre}>{red.nombre}</Text>
 
-                <TouchableOpacity
-                  style={estilos.botonVer}
-                  onPress={() => verUsuarios(red)}
-                >
-                  <Text style={estilos.textoBotonVer}>Ver usuarios</Text>
-                </TouchableOpacity>
+                <View style={estilos.acciones}>
+                  <TouchableOpacity
+                    style={[estilos.boton, estilos.botonVer]}
+                    onPress={() => verUsuarios(red)}
+                  >
+                    <Text style={estilos.textoBotonVer}>Ver usuarios</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[estilos.boton, estilos.botonEditar]}
+                    onPress={() => abrirEditarRed(red)}
+                  >
+                    <Text style={estilos.textoBotonEditar}>Editar</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[estilos.boton, estilos.botonPeligro]}
+                    onPress={() => pedirEliminarRed(red)}
+                  >
+                    <Text style={estilos.textoBotonPeligro}>Eliminar</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             ))
           )}
@@ -327,6 +419,83 @@ export default function RedesSociales() {
             >
               <Text style={estilos.textoBotonCancelar}>Cancelar</Text>
             </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={modalEditarRed}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setModalEditarRed(false)}
+      >
+        <View style={estilos.fondoModal}>
+          <View style={estilos.contenidoModal}>
+            <Text style={estilos.tituloModal}>Editar red social</Text>
+
+            <TextInput
+              style={estilos.campo}
+              placeholder="Nombre de la red social"
+              value={nombreRedEditar}
+              onChangeText={setNombreRedEditar}
+            />
+
+            <TouchableOpacity
+              style={estilos.botonGuardar}
+              onPress={guardarEdicionRed}
+              disabled={guardandoEdicionRed}
+            >
+              {guardandoEdicionRed ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text style={estilos.textoBotonGuardar}>Guardar cambios</Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={estilos.botonCancelar}
+              onPress={() => setModalEditarRed(false)}
+            >
+              <Text style={estilos.textoBotonCancelar}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={modalEliminarRed}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalEliminarRed(false)}
+      >
+        <View style={estilos.fondoModal}>
+          <View style={estilos.contenidoModal}>
+            <Text style={estilos.tituloModal}>Eliminar red social</Text>
+            <Text style={estilos.textoConfirmacion}>
+              ¿Seguro que quieres eliminar {redAEliminar?.nombre}? Solo se puede
+              eliminar si no tiene perfiles asociados.
+            </Text>
+
+            <View style={estilos.accionesModal}>
+              <TouchableOpacity
+                style={[estilos.botonModal, estilos.botonModalCancelar]}
+                onPress={() => setModalEliminarRed(false)}
+              >
+                <Text style={estilos.textoModalCancelar}>Cancelar</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[estilos.botonModal, estilos.botonModalPeligro]}
+                onPress={confirmarEliminarRed}
+                disabled={eliminandoRed}
+              >
+                {eliminandoRed ? (
+                  <ActivityIndicator color="#ffffff" />
+                ) : (
+                  <Text style={estilos.textoBotonBlanco}>Eliminar</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>

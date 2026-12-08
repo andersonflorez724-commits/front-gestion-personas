@@ -152,9 +152,25 @@ export default function RedesSociales() {
     }
   };
 
-  const pedirEliminarRed = (red) => {
-    setRedAEliminar(red);
-    setModalEliminarRed(true);
+  const pedirEliminarRed = async (red) => {
+    try {
+      const todos = await obtenerPerfilesSociales(token);
+      const tienePerfiles = todos.some(
+        (perfil) => Number(perfil.redSocialId) === Number(red.id)
+      );
+
+      if (tienePerfiles) {
+        alert(
+          `La red social "${red.nombre}" no se puede eliminar porque tiene perfiles asociados.`
+        );
+        return;
+      }
+
+      setRedAEliminar(red);
+      setModalEliminarRed(true);
+    } catch (error) {
+      alert(error.message || 'No se pudo verificar los perfiles asociados.');
+    }
   };
 
   const confirmarEliminarRed = async () => {

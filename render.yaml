@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: front-gestion-personas
+    runtime: static
+    buildCommand: npm ci && npx expo export --platform web
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

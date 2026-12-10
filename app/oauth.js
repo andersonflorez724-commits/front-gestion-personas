@@ -155,7 +155,7 @@ export default function OAuth() {
           />
 
           {error ? <Text style={estilos.error}>{error}</Text> : null}
-
+          
           <TouchableOpacity
             style={estilos.boton}
             onPress={() => canjear()}
